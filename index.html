@@ -278,6 +278,13 @@ $("#practiceRange").innerHTML = openNums.length
   ? bi(`Chapters ${openNums.join(", ")} · questions, memory verses and a mixed test`, ` · പാഠം ${openNums.join(", ")} · ചോദ്യങ്ങൾ, മനഃപാഠവാക്യം, മിശ്ര പരീക്ഷ`)
   : bi("Chapters coming soon", " · പാഠങ്ങൾ ഉടൻ വരുന്നു");
 
+/* Revision Q&A page that covers each chapter (opens on that chapter via #chN) */
+const REVISION_PAGE = n =>
+  n >= 5 && n <= 8 ? "Class 7 Revision 5–8.html" :
+  n >= 9 && n <= 13 ? "class7-revision-9-13.html" :
+  n >= 14 && n <= 19 ? "class7-revision-14-19.html" :
+  n >= 20 && n <= 25 ? "class7-revision-20-25.html" : null;
+
 /* ---------- CHAPTER CARDS ---------- */
 $("#chapters").innerHTML = CHAPTERS.map(c => {
   const locked = c.practice && !isOpen(c);
@@ -286,12 +293,14 @@ $("#chapters").innerHTML = CHAPTERS.map(c => {
   const practiceBtn = isOpen(c)
     ? `<a class="btn" href="class7-practice.html#ch${c.n}">${bi("Practice", "പരിശീലിക്കുക")}</a>`
     : locked ? `<span class="btn off">🔒 ${bi("Coming soon", "ഉടൻ വരുന്നു")}</span>` : "";
+  const rev = REVISION_PAGE(c.n);
+  const revisionBtn = rev ? `<a class="btn ghost" href="${encodeURI(rev)}#ch${c.n}">📖 ${bi("Revision", "പുനരവലോകനം")}</a>` : "";
   const videoBtn = c.video ? `<a class="btn ghost" href="${esc(c.video)}" target="_blank" rel="noopener">▶ ${bi("Watch class", "ക്ലാസ് കാണുക")}</a>` : "";
   return `<article class="ch${locked ? " locked" : ""}" data-search="${esc((c.n + " " + c.en + " " + c.ml).toLowerCase())}">
     <span class="num">${bi("Chapter " + c.n, "അധ്യായം " + c.n)}</span>
     <span class="t">${bi(c.en, c.ml)}</span>
     ${done.length ? `<span class="prog"><b>${right}</b> ${bi("correct", "ശരി")} · ${done.length} ${bi("answered", "ചെയ്തു")}</span>` : ""}
-    <div class="btns">${practiceBtn}${videoBtn}</div>
+    <div class="btns">${practiceBtn}${revisionBtn}${videoBtn}</div>
   </article>`;
 }).join("");
 
